@@ -36,6 +36,8 @@ button:hover{transform:translateY(-2px);filter:brightness(1.12)}
 #endScreen{display:none}
 .note{font-size:11px!important;color:#938978!important;margin-top:18px}
 @media(max-width:600px){.top{padding:12px}.brand{font-size:12px}.stats{gap:5px}.stat{min-width:72px;padding:7px}.stat b{font-size:13px}#objective{left:12px;top:76px;max-width:220px;font-size:11px}.panel{padding:28px 20px}.controls{grid-template-columns:1fr}#bottom{font-size:9px;bottom:12px}}
+/* Friendly adventure mode: atmospheric, never startling */
+#vignette{background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.24) 75%,rgba(0,0,0,.58) 100%)}#jumpscare{display:none!important}body.scare #game{animation:none!important}body.scare #vignette{background:rgba(90,55,20,.16)}
 </style>
 </head>
 <body>
@@ -46,14 +48,14 @@ button:hover{transform:translateY(-2px);filter:brightness(1.12)}
   <div class="stat"><small>Скарби</small><b id="treasureText">0 / 5</b></div>
   <div class="stat"><small>Ключі</small><b id="keyText">0 / 2</b></div>
  </div></div>
- <div id="objective"><strong>ВАШЕ ЗАВДАННЯ</strong><span id="objectiveText">Знайдіть 5 скарбів і 2 ключі. Не дайте привиду вас спіймати.</span></div>
+ <div id="objective"><strong>ВАШЕ ЗАВДАННЯ</strong><span id="objectiveText">Знайдіть 5 скарбів і 2 ключі. Уникайте настирливого привида та заберіть нагороду!</span></div>
  <div id="crosshair"></div><div id="prompt"></div><div id="warning">ВОНО ПОРУЧ...</div>
  <div id="bottom">WASD — рух · Миша — огляд · Shift — біг · E — взаємодія · Space — стрибок · Esc — пауза</div>
  <div id="toast"></div>
 </div>
 <div class="overlay" id="startScreen"><div class="panel">
  <div class="kicker">Стародавня легенда оживає</div><h1>Прокляття<br>старого замку</h1>
- <p>За товстими кам'яними стінами сховано золото, але замок не любить непроханих гостей. Привид уже відчув твою присутність. Знайди скарби, розшукай ключі та виберися крізь головні ворота!</p>
+ <p>За товстими кам'яними стінами сховано золото, але замок не любить непроханих гостей. У замку заховано скарби, а привид і скелети лише хочуть пожартувати з мандрівників. Збери скарби, знайди ключі та виберися крізь головні ворота, щоб отримати театральну знижку!</p>
  <div class="controls">
   <div><kbd>W A S D</kbd> Пересування</div><div><kbd>МИША</kbd> Огляд навколо</div>
   <div><kbd>SHIFT</kbd> Бігти швидше</div><div><kbd>E</kbd> Взяти / відкрити</div>
@@ -71,15 +73,15 @@ import * as THREE from 'three';
 const mount=document.getElementById('game');
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x080a10);
-scene.fog=new THREE.FogExp2(0x05060a,0.052);
+scene.fog=new THREE.FogExp2(0x10131b,0.026);
 const camera=new THREE.PerspectiveCamera(75,innerWidth/innerHeight,.1,100);
 camera.position.set(0,1.7,13);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0x41495b,0x090609,0.24));
-const moon=new THREE.DirectionalLight(0x52617d,.16);moon.position.set(-8,16,8);moon.castShadow=true;scene.add(moon);
+scene.add(new THREE.HemisphereLight(0x8996ad,0x282019,0.78));
+const moon=new THREE.DirectionalLight(0x8b9cbd,.38);moon.position.set(-8,16,8);moon.castShadow=true;scene.add(moon);
 const mats={
  stone:new THREE.MeshStandardMaterial({color:0x34343a,roughness:.95}),
  dark:new THREE.MeshStandardMaterial({color:0x17191f,roughness:.9}),
@@ -113,7 +115,7 @@ for(let x=-8;x<=8;x+=4){box(x,4.7,-2,.25,.25,.25,mats.trim,false)}
 for(const p of [[-5,-12],[5,-12],[-5,5],[5,5],[-15,-8],[15,-8]]){cylinder(p[0],2.2,p[1],.42,.55,4.4,mats.stone,10);cylinder(p[0],4.4,p[1],.62,.62,.25,mats.trim,10);cylinder(p[0],.18,p[1],.65,.65,.3,mats.trim,10)}
 // arches and wall torches
 const flames=[];
-function torch(x,z){box(x,2.35,z,.13,1.1,.13,mats.wood,false);const flame=sphere(x,3,z,.18,new THREE.MeshBasicMaterial({color:0xffa33b}));const light=new THREE.PointLight(0xff7130,0.85,5,2);light.position.set(x,3.1,z);scene.add(light);flames.push({flame,light,base:.85,phase:Math.random()*6})}
+function torch(x,z){box(x,2.35,z,.13,1.1,.13,mats.wood,false);const flame=sphere(x,3,z,.18,new THREE.MeshBasicMaterial({color:0xffa33b}));const light=new THREE.PointLight(0xffa34d,1.7,7,2);light.position.set(x,3.1,z);scene.add(light);flames.push({flame,light,base:1.7,phase:Math.random()*6})}
 for(const p of [[-18,-14],[-18,0],[-18,14],[18,-14],[18,0],[18,14],[-8,-16],[8,-16],[-8,15],[8,15],[0,-5],[-14,5],[14,5]])torch(p[0],p[1]);
 // banners
 for(const x of [-12,12]){box(x,3.4,-16,.08,2.4,.08,mats.trim,false);const cloth=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.8),new THREE.MeshStandardMaterial({color:0x641e25,side:THREE.DoubleSide,roughness:1}));cloth.position.set(x,3.1,-15.85);scene.add(cloth)}
@@ -148,11 +150,11 @@ let audioCtx=null,masterGain=null,droneOsc=null,heartbeatTimer=0,scareCooldown=9
 function initHorrorAudio(){
  if(audioCtx)return;
  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
- audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=.34;masterGain.connect(audioCtx.destination);
- const low=audioCtx.createOscillator(),lowGain=audioCtx.createGain();low.type='sawtooth';low.frequency.value=43;lowGain.gain.value=.045;low.connect(lowGain);lowGain.connect(masterGain);low.start();droneOsc=low;
- const hum=audioCtx.createOscillator(),hg=audioCtx.createGain();hum.type='sine';hum.frequency.value=57;hg.gain.value=.025;hum.connect(hg);hg.connect(masterGain);hum.start();
+ audioCtx=new AC();masterGain=audioCtx.createGain();masterGain.gain.value=.16;masterGain.connect(audioCtx.destination);
+ const low=audioCtx.createOscillator(),lowGain=audioCtx.createGain();low.type='sawtooth';low.frequency.value=43;lowGain.gain.value=.018;low.connect(lowGain);lowGain.connect(masterGain);low.start();droneOsc=low;
+ const hum=audioCtx.createOscillator(),hg=audioCtx.createGain();hum.type='sine';hum.frequency.value=57;hg.gain.value=.012;hum.connect(hg);hg.connect(masterGain);hum.start();
  const buffer=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*.25;
- const noise=audioCtx.createBufferSource();noise.buffer=buffer;noise.loop=true;const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=260;const ng=audioCtx.createGain();ng.gain.value=.12;noise.connect(filter);filter.connect(ng);ng.connect(masterGain);noise.start();
+ const noise=audioCtx.createBufferSource();noise.buffer=buffer;noise.loop=true;const filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=180;const ng=audioCtx.createGain();ng.gain.value=.035;noise.connect(filter);filter.connect(ng);ng.connect(masterGain);noise.start();
 }
 function tone(freq,duration,type='sine',volume=.2,slide=0){
  if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(1,freq+slide),audioCtx.currentTime+duration);g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);o.connect(g);g.connect(masterGain);o.start();o.stop(audioCtx.currentTime+duration);
@@ -160,12 +162,11 @@ function tone(freq,duration,type='sine',volume=.2,slide=0){
 function horrorSting(){tone(180,.7,'sawtooth',.42,-155);tone(68,1.1,'sine',.5,-45);tone(920,.22,'square',.18,-650)}
 function jumpscare(){
  if(scareActive||!started||!locked||!player.alive)return;scareActive=true;
- const el=document.getElementById('jumpscare');el.classList.add('show');document.body.classList.add('scare');horrorSting();
- tone(1100,.55,'sawtooth',.35,-850);tone(45,1.2,'square',.5,-25);
- scareTimeout=setTimeout(()=>{el.classList.remove('show');document.body.classList.remove('scare');scareActive=false},720);
+ say('Привид раптово промайнув поруч!');tone(420,.22,'sine',.055,-180);
+ scareTimeout=setTimeout(()=>{scareActive=false},1800);
 }
 function heartbeat(intensity){
- if(!audioCtx)return;const vol=Math.min(.42,.07+intensity*.3);tone(52,.13,'sine',vol,-12);setTimeout(()=>tone(47,.16,'sine',vol*.75,-8),170);
+ if(!audioCtx)return;const vol=Math.min(.10,.025+intensity*.06);tone(52,.13,'sine',vol,-12);setTimeout(()=>tone(47,.16,'sine',vol*.75,-8),170);
 }
 const held={};const prompt=document.getElementById('prompt');const warning=document.getElementById('warning');
 function say(t){const el=document.getElementById('toast');el.textContent=t;el.style.opacity=1;toastTimer=2.4}
@@ -180,10 +181,10 @@ if(nearest&&nearest.obj){if(treasures.includes(nearest)){nearest.found=true;near
 if(Math.hypot(player.x,player.z+15.5)<3){if(player.keys>=2&&player.treasures>=5){win()}else say('Ворота замкнені. Потрібно 5 скарбів і 2 ключі.');return}
 say('Тут нічого не можна використати. Шукай скрині та ключі.')}
 function win(){player.won=true;endGame(true)}
-function endGame(win){document.exitPointerLock?.();document.getElementById('endScreen').style.display='flex';document.getElementById('endKicker').textContent=win?'Прокляття знято':'Замок забрав ще одну душу';document.getElementById('endTitle').textContent=win?'Ти вибрався!':'Тебе спіймали...';document.getElementById('endText').textContent=win?'Ти зібрав усі скарби, знайшов ключі та відчинив ворота. За спиною залишився замок, а разом із ним — його давня таємниця. Скарб твій!':'Привид наздогнав тебе у темних коридорах. Таємниці замку залишилися нерозгаданими. Спробуй ще раз — і не забувай берегти сили.'}
+function endGame(win){document.exitPointerLock?.();document.getElementById('endScreen').style.display='flex';document.getElementById('endKicker').textContent=win?'Прокляття знято':'Замок забрав ще одну душу';document.getElementById('endTitle').textContent=win?'Ти вибрався!':'Тебе спіймали...';document.getElementById('endText').textContent=win?'Вітаємо! Ти зібрав усі скарби, знайшов ключі та вибрався із замку. Ти заслужив театральну знижку! Промокод з’явиться тут після підключення гри до системи промоакцій сайту.':'Привид наздогнав тебе у темних коридорах. Таємниці замку залишилися нерозгаданими. Спробуй ще раз — і не забувай берегти сили.'}
 function reset(){location.reload()}
 function setPointer(){renderer.domElement.requestPointerLock?.()}
-document.getElementById('startBtn').addEventListener('click',()=>{initHorrorAudio();audioCtx?.resume();started=true;document.getElementById('startScreen').style.display='none';setPointer();tone(75,2,'sine',.25,-30);say('Десь у темряві хтось прошепотів твоє ім’я...')});
+document.getElementById('startBtn').addEventListener('click',()=>{initHorrorAudio();audioCtx?.resume();started=true;document.getElementById('startScreen').style.display='none';setPointer();tone(75,2,'sine',.25,-30);say('Пригода починається! Шукай скарби та не поспішай.')});
 document.getElementById('restartBtn').addEventListener('click',reset);
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(started&&!locked&&!player.won&&player.alive){paused=true;document.getElementById('startScreen').style.display='flex';document.querySelector('#startScreen h1').innerHTML='Перепочинок';document.querySelector('#startScreen .kicker').textContent='Ти зупинився у темряві';document.querySelector('#startBtn').textContent='ПРОДОВЖИТИ';document.querySelector('#startScreen .panel>p').textContent='Привид не стоятиме на місці. Будь обережним!'}});
 document.addEventListener('mousemove',e=>{if(!locked||!started)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0018;pitch=THREE.MathUtils.clamp(pitch,-1.2,1.2)});
@@ -198,10 +199,10 @@ if(started&&locked&&player.alive&&!player.won){
  if(held.Space&&player.y<=.001)player.vY=5.2;player.vY-=13*dt;player.y=Math.max(0,player.y+player.vY*dt);if(player.y===0)player.vY=0;
  camera.position.set(player.x,1.65+player.y,player.z);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
  // Ghost hunts the player, getting faster when close.
- const gd=distance(player,ghost.position);const chase=gd<13?1:0.25;scareCooldown-=dt;if(gd<4.5&&scareCooldown<=0){jumpscare();scareCooldown=22+Math.random()*12}else if(scareCooldown<=0&&Math.random()<dt*.018){jumpscare();scareCooldown=24+Math.random()*16}heartbeatTimer-=dt;if(gd<11&&heartbeatTimer<=0){heartbeat((11-gd)/11);heartbeatTimer=Math.max(.42,1.15-(11-gd)*.065)}const gs=(2.15+Math.max(0,13-gd)*.13)*chase;const gx=player.x-ghost.position.x,gz=player.z-ghost.position.z;const gl=Math.hypot(gx,gz)||1;ghost.position.x+=gx/gl*gs*dt;ghost.position.z+=gz/gl*gs*dt;ghost.position.y=.08+Math.sin(now*.002)*.14;ghost.lookAt(player.x,1.5,player.z);ghost.rotation.x=0;ghost.rotation.z=Math.sin(now*.0015)*.08;
- if(gd<2.0)damage(18*dt);warning.style.opacity=gd<10?Math.min(1,(10-gd)/5):0;warning.textContent=gd<4?'ВІН ЗА ТОБОЮ!':gd<8?'ТІКАЙ... ВОНО ПОРУЧ':'ЧУЄШ ЦЕ ДИХАННЯ?';
+ const gd=distance(player,ghost.position);const chase=gd<8?1:0.12;scareCooldown-=dt;if(gd<3.2&&scareCooldown<=0){jumpscare();scareCooldown=38+Math.random()*18}heartbeatTimer-=dt;if(gd<7&&heartbeatTimer<=0){heartbeat((7-gd)/7);heartbeatTimer=Math.max(1.25,2.1-(7-gd)*.08)}const gs=(1.25+Math.max(0,8-gd)*.07)*chase;const gx=player.x-ghost.position.x,gz=player.z-ghost.position.z;const gl=Math.hypot(gx,gz)||1;ghost.position.x+=gx/gl*gs*dt;ghost.position.z+=gz/gl*gs*dt;ghost.position.y=.08+Math.sin(now*.002)*.14;ghost.lookAt(player.x,1.5,player.z);ghost.rotation.x=0;ghost.rotation.z=Math.sin(now*.0015)*.08;
+ if(gd<1.35)damage(5*dt);warning.style.opacity=gd<7?Math.min(.85,(7-gd)/4):0;warning.textContent=gd<3?'ОЙ! ПРИВИД ПОРУЧ':'Здається, хтось іде коридором...';
  // Skeletons patrol and pursue if player approaches.
- for(const s of skeletons){if(!s.alive)continue;const d=distance(player,s.obj.position);const active=d<8;const dx=player.x-s.obj.position.x,dz=player.z-s.obj.position.z,l=Math.hypot(dx,dz)||1;if(active&&d>1.1){const oldx=s.obj.position.x,oldz=s.obj.position.z;s.obj.position.x+=dx/l*1.25*dt;s.obj.position.z+=dz/l*1.25*dt;s.obj.rotation.y=Math.atan2(dx,dz);if(blocked(s.obj.position.x,s.obj.position.z)){s.obj.position.x=oldx;s.obj.position.z=oldz}}if(d<1.25)damage(12*dt);s.obj.position.y=Math.abs(Math.sin(now*.004+s.phase))*.035}
+ for(const s of skeletons){if(!s.alive)continue;const d=distance(player,s.obj.position);const active=d<5.5;const dx=player.x-s.obj.position.x,dz=player.z-s.obj.position.z,l=Math.hypot(dx,dz)||1;if(active&&d>1.1){const oldx=s.obj.position.x,oldz=s.obj.position.z;s.obj.position.x+=dx/l*.72*dt;s.obj.position.z+=dz/l*.72*dt;s.obj.rotation.y=Math.atan2(dx,dz);if(blocked(s.obj.position.x,s.obj.position.z)){s.obj.position.x=oldx;s.obj.position.z=oldz}}if(d<1.05)damage(4*dt);s.obj.position.y=Math.abs(Math.sin(now*.004+s.phase))*.035}
  // Trap damage
  for(const h of hazards){h.cool=Math.max(0,h.cool-dt);const d=Math.hypot(player.x-h.x,player.z-h.z);if(d<.72&&h.cool===0){damage(12);h.cool=1.1;say('Пастка! Обережно дивись під ноги.');h.spikes.forEach(p=>p.position.y=.4)}else if(d>.9)h.spikes.forEach(p=>p.position.y=.25)}
  damageCooldown=Math.max(0,damageCooldown-dt);
