@@ -33,7 +33,7 @@ h1{font:900 clamp(34px,7vw,58px)/1.05 Cinzel,serif;color:#f0d8a7;margin:15px 0;t
 kbd{display:inline-block;background:#302a22;border:1px solid #806844;border-radius:4px;padding:2px 7px;color:#f4d99f;font-weight:800;margin-right:5px}
 button{cursor:pointer;border:0;background:linear-gradient(110deg,#b58a48,#e4c27e);color:#17120b;font:800 13px Manrope,sans-serif;letter-spacing:1.5px;padding:15px 28px;border-radius:5px;box-shadow:0 8px 24px rgba(172,126,55,.25);transition:transform .2s,filter .2s}
 button:hover{transform:translateY(-2px);filter:brightness(1.12)}
-#endScreen{display:none}
+#endScreen{display:none}.reward-card{margin:18px auto 12px;padding:18px;border:1px solid rgba(214,174,94,.55);border-radius:10px;background:linear-gradient(145deg,rgba(91,65,29,.28),rgba(10,12,16,.7));max-width:430px}.reward-label{font-size:10px;letter-spacing:2px;color:#c7a56c;text-transform:uppercase}.reward-value{font:900 42px Cinzel,serif;color:#f2d28e;margin:7px 0;text-shadow:0 0 18px rgba(214,174,94,.25)}.achievement-list{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:12px 0}.achievement{font-size:11px;color:#f4dfb3;border:1px solid rgba(214,174,94,.45);background:rgba(214,174,94,.1);border-radius:30px;padding:7px 10px}.reward-footnote{font-size:10px!important;color:#a99d88!important;margin:10px auto 0!important}
 .note{font-size:11px!important;color:#938978!important;margin-top:18px}
 @media(max-width:600px){.top{padding:12px}.brand{font-size:12px}.stats{gap:5px}.stat{min-width:72px;padding:7px}.stat b{font-size:13px}#objective{left:12px;top:76px;max-width:220px;font-size:11px}.panel{padding:28px 20px}.controls{grid-template-columns:1fr}#bottom{font-size:9px;bottom:12px}}
 /* Friendly adventure mode: atmospheric, never startling */
@@ -63,7 +63,7 @@ button:hover{transform:translateY(-2px);filter:brightness(1.12)}
  </div>
  <button id="startBtn">УВІЙТИ ДО ЗАМКУ</button><p class="note">Порада: слухай звуки. Якщо привид близько — шукай шлях навколо нього.</p>
  </div></div>
-<div class="overlay" id="endScreen"><div class="panel"><div class="kicker" id="endKicker">Історія замку</div><h1 id="endTitle">Ти врятувався!</h1><p id="endText"></p><button id="restartBtn">ЗІГРАТИ ЩЕ РАЗ</button></div></div>
+<div class="overlay" id="endScreen"><div class="panel"><div class="kicker" id="endKicker">Історія замку</div><h1 id="endTitle">Ти врятувався!</h1><p id="endText"></p><div id="rewardCard" class="reward-card" hidden><div class="reward-label">Твоя випадкова нагорода</div><div class="reward-value" id="rewardValue"></div><div id="rewardDescription"></div><div class="reward-label" style="margin-top:15px">Твої досягнення</div><div class="achievement-list" id="achievementList"></div><p class="reward-footnote">Нагорода поки що демонстраційна. Для справжнього застосування знижки потрібне серверне підтвердження та підключення до промоакцій театру.</p></div><button id="restartBtn">ЗІГРАТИ ЩЕ РАЗ</button></div></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
@@ -180,8 +180,40 @@ for(const k of keys)if(!k.found&&distance(player,k)<dist){nearest=k;dist=distanc
 if(nearest&&nearest.obj){if(treasures.includes(nearest)){nearest.found=true;nearest.obj.visible=false;player.treasures++;say('Знайдено скарб! Золото дзенькає у твоїй кишені.');if(player.treasures===5)objective('Скарби зібрано! Тепер знайди два ключі та дістанься головних воріт.')}else{nearest.found=true;nearest.obj.visible=false;player.keys++;say('Ти знайшов старовинний ключ!');if(player.keys===2)objective('Обидва ключі у тебе. Повернись до головних воріт на півночі!')}updateHud();return}
 if(Math.hypot(player.x,player.z+15.5)<3){if(player.keys>=2&&player.treasures>=5){win()}else say('Ворота замкнені. Потрібно 5 скарбів і 2 ключі.');return}
 say('Тут нічого не можна використати. Шукай скрині та ключі.')}
+function drawReward(){
+ const pool=[
+  {weight:30,value:'5%',title:'Знижка 5% на квиток',description:'Невеликий бонус для наступного театрального вечора.'},
+  {weight:25,value:'10%',title:'Знижка 10% на квиток',description:'Чудова нагорода за сміливість!'},
+  {weight:18,value:'15%',title:'Знижка 15% на квиток',description:'Замок щедро винагородив твою пригоду.'},
+  {weight:10,value:'20%',title:'Знижка 20% на квиток',description:'Рідкісна знахідка! Ти справжній шукач пригод.'},
+  {weight:5,value:'25%',title:'Знижка 25% на квиток',description:'Дуже рідкісний скарб старого замку.'},
+  {weight:7,value:'🎭',title:'Театральний сюрприз',description:'Особлива відзнака шукача пригод. Вміст бонусу буде відкрито після підключення театрального кабінету.'},
+  {weight:5,value:'30%',title:'Легендарна знижка 30%',description:'Найрідкісніша нагорода замку!'}
+ ];
+ let roll=Math.random()*100;
+ const prize=pool.find(item=>(roll-=item.weight)<0)||pool[0];
+ document.getElementById('rewardValue').textContent=prize.value;
+ document.getElementById('rewardDescription').textContent=prize.title+' — '+prize.description;
+ document.getElementById('rewardCard').hidden=false;
+}
+function grantAchievements(){
+ const earned=[];
+ if(player.keys>=1)earned.push({id:'first-key',name:'🗝️ Перший ключ'});
+ if(player.treasures===5)earned.push({id:'treasure-hunter',name:'💰 Мисливець за скарбами'});
+ earned.push({id:'castle-winner',name:'🏰 Переможець замку'});
+ if(player.treasures===5&&player.keys===2&&player.health>=99.9)earned.push({id:'castle-legend',name:'⭐ Легенда замку'});
+ let saved=[];
+ try{saved=JSON.parse(localStorage.getItem('castleAchievements')||'[]');if(!Array.isArray(saved))saved=[]}catch(e){saved=[]}
+ const known=new Set(saved);
+ earned.forEach(a=>known.add(a.id));
+ try{localStorage.setItem('castleAchievements',JSON.stringify([...known]))}catch(e){}
+ const labels={ 'first-key':'🗝️ Перший ключ','treasure-hunter':'💰 Мисливець за скарбами','castle-winner':'🏰 Переможець замку','castle-legend':'⭐ Легенда замку'};
+ const list=document.getElementById('achievementList');list.innerHTML='';
+ earned.forEach(a=>{const chip=document.createElement('span');chip.className='achievement';chip.textContent=a.name;list.appendChild(chip)});
+ const count=document.createElement('span');count.className='achievement';count.textContent='🏅 У колекції: '+known.size;list.appendChild(count);
+}
 function win(){player.won=true;endGame(true)}
-function endGame(win){document.exitPointerLock?.();document.getElementById('endScreen').style.display='flex';document.getElementById('endKicker').textContent=win?'Прокляття знято':'Замок забрав ще одну душу';document.getElementById('endTitle').textContent=win?'Ти вибрався!':'Тебе спіймали...';document.getElementById('endText').textContent=win?'Вітаємо! Ти зібрав усі скарби, знайшов ключі та вибрався із замку. Ти заслужив театральну знижку! Промокод з’явиться тут після підключення гри до системи промоакцій сайту.':'Привид наздогнав тебе у темних коридорах. Таємниці замку залишилися нерозгаданими. Спробуй ще раз — і не забувай берегти сили.'}
+function endGame(win){document.exitPointerLock?.();document.getElementById('endScreen').style.display='flex';document.getElementById('endKicker').textContent=win?'Прокляття знято':'Замок забрав ще одну душу';document.getElementById('endTitle').textContent=win?'Ти вибрався!':'Тебе спіймали...';document.getElementById('endText').textContent=win?'Вітаємо! Ти зібрав скарби, знайшов ключі та вибрався із замку. Замок приготував для тебе випадкову нагороду!':'Привид наздогнав тебе у темних коридорах. Таємниці замку залишилися нерозгаданими. Спробуй ще раз — і не забувай берегти сили.';if(win){drawReward();grantAchievements()}}
 function reset(){location.reload()}
 function setPointer(){renderer.domElement.requestPointerLock?.()}
 document.getElementById('startBtn').addEventListener('click',()=>{initHorrorAudio();audioCtx?.resume();started=true;document.getElementById('startScreen').style.display='none';setPointer();tone(75,2,'sine',.25,-30);say('Пригода починається! Шукай скарби та не поспішай.')});
