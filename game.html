@@ -48,14 +48,14 @@ button:hover{transform:translateY(-2px);filter:brightness(1.12)}
   <div class="stat"><small>Скарби</small><b id="treasureText">0 / 5</b></div>
   <div class="stat"><small>Ключі</small><b id="keyText">0 / 2</b></div>
  </div></div>
- <div id="objective"><strong>ВАШЕ ЗАВДАННЯ</strong><span id="objectiveText">Знайдіть 5 скарбів і 2 ключі. Уникайте настирливого привида та заберіть нагороду!</span></div>
+ <div id="objective"><strong>ВАШЕ ЗАВДАННЯ</strong><span id="objectiveText">Знайдіть 5 скарбів і 2 ключі, уникайте настирливого привида та виберіться із замку!</span></div>
  <div id="crosshair"></div><div id="prompt"></div><div id="warning">ВОНО ПОРУЧ...</div>
  <div id="bottom">WASD — рух · Миша — огляд · Shift — біг · E — взаємодія · Space — стрибок · Esc — пауза</div>
  <div id="toast"></div>
 </div>
 <div class="overlay" id="startScreen"><div class="panel">
  <div class="kicker">Стародавня легенда оживає</div><h1>Прокляття<br>старого замку</h1>
- <p>За товстими кам'яними стінами сховано золото, але замок не любить непроханих гостей. У замку заховано скарби, а привид і скелети лише хочуть пожартувати з мандрівників. Збери скарби, знайди ключі та виберися крізь головні ворота, щоб отримати театральну знижку!</p>
+ <p>За товстими кам'яними стінами сховано золото, але замок не любить непроханих гостей. У замку заховано скарби, а привид і скелети лише хочуть пожартувати з мандрівників. Збери скарби, знайди ключі та виберися крізь головні ворота! На тебе чекає випадкове побажання від старого замку.</p>
  <div class="controls">
   <div><kbd>W A S D</kbd> Пересування</div><div><kbd>МИША</kbd> Огляд навколо</div>
   <div><kbd>SHIFT</kbd> Бігти швидше</div><div><kbd>E</kbd> Взяти / відкрити</div>
@@ -63,7 +63,7 @@ button:hover{transform:translateY(-2px);filter:brightness(1.12)}
  </div>
  <button id="startBtn">УВІЙТИ ДО ЗАМКУ</button><p class="note">Порада: слухай звуки. Якщо привид близько — шукай шлях навколо нього.</p>
  </div></div>
-<div class="overlay" id="endScreen"><div class="panel"><div class="kicker" id="endKicker">Історія замку</div><h1 id="endTitle">Ти врятувався!</h1><p id="endText"></p><div id="rewardCard" class="reward-card" hidden><div class="reward-label">Твоя випадкова нагорода</div><div class="reward-value" id="rewardValue"></div><div id="rewardDescription"></div><div class="reward-label" style="margin-top:15px">Твої досягнення</div><div class="achievement-list" id="achievementList"></div><p class="reward-footnote">Нагорода поки що демонстраційна. Для справжнього застосування знижки потрібне серверне підтвердження та підключення до промоакцій театру.</p></div><button id="restartBtn">ЗІГРАТИ ЩЕ РАЗ</button></div></div>
+<div class="overlay" id="endScreen"><div class="panel"><div class="kicker" id="endKicker">Історія замку</div><h1 id="endTitle">Ти врятувався!</h1><p id="endText"></p><div id="rewardCard" class="reward-card" hidden><div class="reward-label">Твоє випадкове побажання на день</div><div class="reward-value" id="rewardValue"></div><div id="rewardDescription"></div><div class="reward-label" style="margin-top:15px">Твої досягнення</div><div class="achievement-list" id="achievementList"></div><p class="reward-footnote">Це маленький подарунок від старого замку. Гарного тобі дня! ✨</p></div><button id="restartBtn">ЗІГРАТИ ЩЕ РАЗ</button></div></div>
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
 </script>
@@ -181,19 +181,21 @@ if(nearest&&nearest.obj){if(treasures.includes(nearest)){nearest.found=true;near
 if(Math.hypot(player.x,player.z+15.5)<3){if(player.keys>=2&&player.treasures>=5){win()}else say('Ворота замкнені. Потрібно 5 скарбів і 2 ключі.');return}
 say('Тут нічого не можна використати. Шукай скрині та ключі.')}
 function drawReward(){
- const pool=[
-  {weight:30,value:'5%',title:'Знижка 5% на квиток',description:'Невеликий бонус для наступного театрального вечора.'},
-  {weight:25,value:'10%',title:'Знижка 10% на квиток',description:'Чудова нагорода за сміливість!'},
-  {weight:18,value:'15%',title:'Знижка 15% на квиток',description:'Замок щедро винагородив твою пригоду.'},
-  {weight:10,value:'20%',title:'Знижка 20% на квиток',description:'Рідкісна знахідка! Ти справжній шукач пригод.'},
-  {weight:5,value:'25%',title:'Знижка 25% на квиток',description:'Дуже рідкісний скарб старого замку.'},
-  {weight:7,value:'🎭',title:'Театральний сюрприз',description:'Особлива відзнака шукача пригод. Вміст бонусу буде відкрито після підключення театрального кабінету.'},
-  {weight:5,value:'30%',title:'Легендарна знижка 30%',description:'Найрідкісніша нагорода замку!'}
+ const wishes=[
+  'Сьогодні на тебе чекає маленьке диво!',
+  'Нехай цей день буде яскравішим за театральні софіти!',
+  'Не бійся починати нову пригоду — удача поруч.',
+  'Скоро ти почуєш новину, яка змусить тебе усміхнутися.',
+  'Пам’ятай: навіть найтемніший замок має вихід.',
+  'Сьогодні чудовий день, щоб здійснити маленьку мрію.',
+  'Нехай поруч будуть люди, з якими хочеться аплодувати життю!',
+  'Твоя усмішка сьогодні може стати чиїмось маленьким дивом.',
+  'Навіть найменший крок наближає до великої мрії.',
+  'Нехай удача знайде тебе навіть у найтемнішому коридорі!'
  ];
- let roll=Math.random()*100;
- const prize=pool.find(item=>(roll-=item.weight)<0)||pool[0];
- document.getElementById('rewardValue').textContent=prize.value;
- document.getElementById('rewardDescription').textContent=prize.title+' — '+prize.description;
+ const wish=wishes[Math.floor(Math.random()*wishes.length)];
+ document.getElementById('rewardValue').textContent='✨';
+ document.getElementById('rewardDescription').textContent='«'+wish+'»';
  document.getElementById('rewardCard').hidden=false;
 }
 function grantAchievements(){
@@ -213,7 +215,7 @@ function grantAchievements(){
  const count=document.createElement('span');count.className='achievement';count.textContent='🏅 У колекції: '+known.size;list.appendChild(count);
 }
 function win(){player.won=true;endGame(true)}
-function endGame(win){document.exitPointerLock?.();document.getElementById('endScreen').style.display='flex';document.getElementById('endKicker').textContent=win?'Прокляття знято':'Замок забрав ще одну душу';document.getElementById('endTitle').textContent=win?'Ти вибрався!':'Тебе спіймали...';document.getElementById('endText').textContent=win?'Вітаємо! Ти зібрав скарби, знайшов ключі та вибрався із замку. Замок приготував для тебе випадкову нагороду!':'Привид наздогнав тебе у темних коридорах. Таємниці замку залишилися нерозгаданими. Спробуй ще раз — і не забувай берегти сили.';if(win){drawReward();grantAchievements()}}
+function endGame(win){document.exitPointerLock?.();document.getElementById('endScreen').style.display='flex';document.getElementById('endKicker').textContent=win?'Прокляття знято':'Замок забрав ще одну душу';document.getElementById('endTitle').textContent=win?'Ти вибрався!':'Тебе спіймали...';document.getElementById('endText').textContent=win?'Вітаємо! Ти зібрав скарби, знайшов ключі та вибрався із замку. На тебе чекає випадкове побажання від замку!':'Привид наздогнав тебе у темних коридорах. Таємниці замку залишилися нерозгаданими. Спробуй ще раз — і не забувай берегти сили.';if(win){drawReward();grantAchievements()}}
 function reset(){location.reload()}
 function setPointer(){renderer.domElement.requestPointerLock?.()}
 document.getElementById('startBtn').addEventListener('click',()=>{initHorrorAudio();audioCtx?.resume();started=true;document.getElementById('startScreen').style.display='none';setPointer();tone(75,2,'sine',.25,-30);say('Пригода починається! Шукай скарби та не поспішай.')});
